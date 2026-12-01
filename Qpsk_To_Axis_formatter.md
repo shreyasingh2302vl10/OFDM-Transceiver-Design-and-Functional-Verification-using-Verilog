@@ -48,4 +48,3 @@ module qpsk_to_axis_formatter (
     end
 
 endmodule
-```
