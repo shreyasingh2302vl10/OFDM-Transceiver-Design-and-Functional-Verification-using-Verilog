@@ -3,9 +3,8 @@
 
 
 # CODE
-```verilog
 `timescale 1ns / 1ps
-
+```verilog
 module qpsk_mapper (
     input  wire       clk,
     input  wire       rst_n,
