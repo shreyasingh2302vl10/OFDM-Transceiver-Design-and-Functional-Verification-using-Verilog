@@ -8,34 +8,27 @@ module ofdm_top (
     input  wire        clk,
     input  wire        rst_n,
     
-    // --- Transmitter Inputs ---
     input  wire        tx_data_in,
     input  wire        tx_valid_in,
     
-    // --- Transmitter IFFT Output ---
     output wire [15:0] tx_ifft_out_tdata,
     output wire        tx_ifft_out_tvalid,
     output wire        tx_ifft_out_tlast,
     
-    // --- Receiver FFT Output (Combined 16-bit: [15:8]=Q, [7:0]=I) ---
     output wire [15:0] rx_fft_out_tdata,
     output wire        rx_fft_out_tvalid,
     output wire        rx_fft_out_tlast,
     
-    // --- Parsed Receiver Outputs (I/Q Split) ---
     output wire [7:0]  rx_fft_I_out,
     output wire [7:0]  rx_fft_Q_out,
 
-    // --- Demapper Outputs (2-bit Symbol Interface) ---
     output wire [7:0]  mapped_I_out,
     output wire [7:0]  mapped_Q_out,
-    output wire [1:0]  rx_demap_2bit_out, // Updated: [1]=I bit, [0]=Q bit
+    output wire [1:0]  rx_demap_2bit_out, 
     output wire        rx_demap_valid
 );
 
-    // =============================================================
-    // 1. Transmitter Instance (Tx Top) - Uses xfft_0 (IFFT) inside
-    // =============================================================
+  
     wire [7:0]  w_tx_qpsk_I, w_tx_qpsk_Q;
     wire [15:0] w_tx_ifft_tdata;
     wire        w_tx_ifft_tvalid;
@@ -58,27 +51,21 @@ module ofdm_top (
     assign tx_ifft_out_tvalid = w_tx_ifft_tvalid;
     assign tx_ifft_out_tlast  = w_tx_ifft_tlast;
 
-    // =============================================================
-    // 2. Direct Loopback Channel (Tx IFFT -> Rx FFT)
-    // =============================================================
+   
     wire [15:0] w_rx_channel_tdata  = w_tx_ifft_tdata;
     wire        w_rx_channel_tvalid = w_tx_ifft_tvalid;
     wire        w_rx_channel_tlast  = w_tx_ifft_tlast;
 
-    // =============================================================
-    // 3. Receiver FFT Setup (Using xfft_1 Instance)
-    // =============================================================
+   
     wire [15:0] w_rx_fft_tdata;
     wire        w_rx_fft_tvalid;
     wire        w_rx_fft_tlast;
     wire        w_rx_fft_ready;
 
-    // Configuration TDATA for Receiver (8'h01 = Forward FFT)
     wire [7:0]  w_rx_config_tdata = 8'h01; 
     wire        w_rx_config_tready;
     reg         r_rx_config_tvalid;
 
-    // Safe Configuration Handshake Sequence
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             r_rx_config_tvalid <= 1'b1;
@@ -87,7 +74,6 @@ module ofdm_top (
         end
     end
 
-    // Xilinx FFT IP Instance #2 (Receiver Core: xfft_1)
     xfft_1 u_rx_fft (
         .aclk                        (clk),
         
@@ -141,4 +127,3 @@ module ofdm_top (
     );
 
 endmodule
-```
