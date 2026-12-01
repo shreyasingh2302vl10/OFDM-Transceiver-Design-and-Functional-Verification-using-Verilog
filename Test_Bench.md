@@ -22,13 +22,11 @@ module tb_ofdm_top;
     wire [7:0]  rx_fft_I_out;
     wire [7:0]  rx_fft_Q_out;
 
-    // --- Demapper Signals ---
     wire [7:0]  mapped_I_out;
     wire [7:0]  mapped_Q_out;
     wire [1:0]  rx_demap_2bit_out; // Updated 2-bit wire
     wire        rx_demap_valid;
 
-    // Unit Under Test (UUT)
     ofdm_top uut (
         .clk                 (clk),
         .rst_n               (rst_n),
@@ -45,24 +43,24 @@ module tb_ofdm_top;
 
         .mapped_I_out        (mapped_I_out),
         .mapped_Q_out        (mapped_Q_out),
-        .rx_demap_2bit_out   (rx_demap_2bit_out), // Port mapped to 2-bit
+        .rx_demap_2bit_out   (rx_demap_2bit_out),
         .rx_demap_valid     (rx_demap_valid)
     );
 
     always #5 clk = ~clk;
 
     integer i;
-    reg [15:0] test_bits = 16'b10_11_10_01_10_11_00_11;
+    reg [15:0] test_bits = 16'b10_11_10_01_00_10_01_10;
 
-    initial begin    
+    initial begin
         clk         = 0;
         rst_n       = 0;
         tx_data_in  = 0;
         tx_valid_in = 0;
-    
-        #200;          // let's end it
+
+        #50;
         rst_n = 1;
-        #100;
+        #20;
 
         $display("\n=======================================================");
         $display("   STARTING TOP OFDM (TX IFFT + RX FFT + DEMAP) SIM");
